@@ -100,15 +100,17 @@ try {
 	// 3. connections: imported disabled; enable the two module ones against the fake world
 	const conns = await rest.getJson('/api/connections')
 	const byLabel = Object.fromEntries(conns.map((c) => [c.label, c]))
-	record('connections media, mangohud and discord exist', ['media', 'mangohud', 'discord'].every((l) => byLabel[l]), conns.map((c) => c.label).join(','))
-	record('module connections point at the dev modules', byLabel.media?.moduleId === 'media' && byLabel.mangohud?.moduleId === 'mangohud')
+	// A media-only config (config/media-only.companionconfig) has no mangohud connection and no GAMING page.
+	const hasMango = !!byLabel.mangohud
+	record(hasMango ? 'connections media, mangohud and discord exist' : 'connections media and discord exist, no mangohud', (hasMango ? ['media', 'mangohud', 'discord'] : ['media', 'discord']).every((l) => byLabel[l]), conns.map((c) => c.label).join(','))
+	record('module connections point at the dev modules', byLabel.media?.moduleId === 'media' && (!hasMango || byLabel.mangohud?.moduleId === 'mangohud'))
 	await mutate(trpc, 'instances.connections.setConfig', {
 		connectionId: byLabel.media.id,
 		label: 'media',
 		enabled: true,
-		config: { player: 'auto', busAddress },
+		config: { backend: 'auto', player: 'auto', busAddress },
 	})
-	await mutate(trpc, 'instances.connections.setConfig', {
+	if (hasMango) await mutate(trpc, 'instances.connections.setConfig', {
 		connectionId: byLabel.mangohud.id,
 		label: 'mangohud',
 		enabled: true,
@@ -123,7 +125,7 @@ try {
 			gamescopePollMs: 2000,
 		},
 	})
-	for (const [label, id] of [['media', byLabel.media.id], ['mangohud', byLabel.mangohud.id]]) {
+	for (const [label, id] of [['media', byLabel.media.id], ...(hasMango ? [['mangohud', byLabel.mangohud.id]] : [])]) {
 		const s = await waitFor(async () => {
 			const st = await rest.getJson(`/api/connections/${id}/status`)
 			return st.status?.category === 'good' ? st : null
@@ -134,8 +136,8 @@ try {
 	// 4. variables referenced by the imported buttons resolve
 	await waitFor(async () => (await rest.getText('/api/variable/media/title/value')).text === 'Config Song', { label: 'media title' })
 	record('media variables resolve ($(media:title) etc.)', true)
-	const preset0 = await waitFor(async () => (await rest.getText('/api/variable/mangohud/preset/value')).text === '0', { label: 'preset 0' })
-	record('mangohud preset variable reads 0 from MangoHud.conf', !!preset0)
+	const preset0 = !hasMango || await waitFor(async () => (await rest.getText('/api/variable/mangohud/preset/value')).text === '0', { label: 'preset 0' })
+	if (hasMango) record('mangohud preset variable reads 0 from MangoHud.conf', !!preset0)
 
 	// 5. press imported buttons (page, row, column are the imported layout)
 	const press = (page, row, col) => rest.post(`/api/location/${page}/${row}/${col}/press`)
@@ -171,26 +173,29 @@ try {
 	await waitFor(() => iface().loopStatus === 'Playlist', { label: 'loop', timeoutMs: 5000 })
 	record('MUSIC REPEAT cycles loop to Playlist', true)
 
-	const mainConf = () => fs.readFileSync(path.join(mangoDir, 'MangoHud.conf'), 'utf8')
-	await press(3, 0, 1)
-	await waitFor(() => /^preset=1,2,0$/m.test(mainConf()), { label: 'BAR' })
-	record('GAMING BAR writes preset=1,2,0', true)
-	await press(3, 0, 2)
-	await waitFor(() => /^preset=2,1,0$/m.test(mainConf()), { label: 'DETAIL' })
-	record('GAMING DETAIL writes preset=2,1,0', true)
-	await press(3, 0, 3)
-	await waitFor(() => /^preset=0,1,2$/m.test(mainConf()), { label: 'OFF' })
-	record('GAMING OFF writes preset=0,1,2', true)
-	await press(3, 0, 4)
-	await waitFor(async () => (await rest.getText('/api/variable/mangohud/preset/value')).text === '1', { label: 'cycle' })
-	record('GAMING cycle button advances 0 -> 1', true)
-	record('per-app game.conf follows', /^preset=/m.test(fs.readFileSync(path.join(mangoDir, 'game.conf'), 'utf8')))
-	const name = await rest.getText('/api/variable/mangohud/preset_name/value')
-	record('preset_name variable follows the labels', name.text === 'Bar', name.text)
+	if (hasMango) {
+		const mainConf = () => fs.readFileSync(path.join(mangoDir, 'MangoHud.conf'), 'utf8')
+		await press(3, 0, 1)
+		await waitFor(() => /^preset=1,2,0$/m.test(mainConf()), { label: 'BAR' })
+		record('GAMING BAR writes preset=1,2,0', true)
+		await press(3, 0, 2)
+		await waitFor(() => /^preset=2,1,0$/m.test(mainConf()), { label: 'DETAIL' })
+		record('GAMING DETAIL writes preset=2,1,0', true)
+		await press(3, 0, 3)
+		await waitFor(() => /^preset=0,1,2$/m.test(mainConf()), { label: 'OFF' })
+		record('GAMING OFF writes preset=0,1,2', true)
+		await press(3, 0, 4)
+		await waitFor(async () => (await rest.getText('/api/variable/mangohud/preset/value')).text === '1', { label: 'cycle' })
+		record('GAMING cycle button advances 0 -> 1', true)
+		record('per-app game.conf follows', /^preset=/m.test(fs.readFileSync(path.join(mangoDir, 'game.conf'), 'utf8')))
+		const name = await rest.getText('/api/variable/mangohud/preset_name/value')
+		record('preset_name variable follows the labels', name.text === 'Bar', name.text)
+	}
 
 	// 6. nothing left over from the old setup
 	const exported = await (await fetch(`${companion.url}/int/export/full?format=json`)).text()
 	record('export holds no custom: references and no HTTP bridge', !exported.includes('custom:') && !exported.includes('127.0.0.1:8899') && !exported.includes('generic-http'))
+	record('export holds no mangohud or gamescope references when the config is media-only', hasMango || !/mangohud|gamescope|streamdeck:/.test(exported))
 	record('export holds no Discord credentials', !/clientSecret|accessToken|refreshToken/.test(exported))
 } catch (err) {
 	record(`crashed: ${err.message}`, false, err.stack)

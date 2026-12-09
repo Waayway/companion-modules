@@ -52,3 +52,18 @@ node tools/companion-config/add-racing.mjs in.companionconfig out.companionconfi
   different background colour; the others send `tap` on down.
 - Button style is cloned from the first GAMING button (without its icon). Other pages, connections and surfaces are
   not touched.
+
+## media-only.mjs
+
+```
+node tools/companion-config/media-only.mjs config/wdesktop.companionconfig config/media-only.companionconfig
+```
+
+Makes a portable config: the `mangohud` (and `buttonbox`) connections, every page that uses them (GAMING), the
+icons only they used, and the hardware surface bindings (a Stream Deck serial is per device) are removed. What is
+left is the `media` connection (backend `auto`), the MUSIC and MUSIC+CALL pages and the Discord buttons (no
+credentials). `config/media-only.companionconfig` is the output for the owner's export. Imported into a real
+headless Companion 5.1.3 and pressed: 16 of 16 checks
+(`tools/smoke/verify-config.sh config/media-only.companionconfig`; the same script gives 24 of 24 on the full config).
+On macOS the buttons act once the macOS backend of the `media` module is in (until then the backend reports that
+it is not implemented).
