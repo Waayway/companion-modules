@@ -37,6 +37,8 @@ const modulesPath = requireEnv('COMPANION_SMOKE_MODULES_PATH')
 const configDir = requireEnv('COMPANION_SMOKE_CONFIG_DIR')
 const scratchHome = requireEnv('COMPANION_SMOKE_HOME')
 
+const packageFile = process.env.COMPANION_SMOKE_PACKAGE || ''
+
 const results = []
 const record = (name, pass, detail = '') => {
 	results.push({ name, pass, detail: String(detail) })
@@ -85,6 +87,13 @@ const rest = makeRestClient(companion.url)
 const { client: trpc, close: closeTrpc } = connectTrpc(companion.url)
 
 try {
+	// 0. optional: install the module from its .tgz, the way Companion's "Import module package" does
+	if (packageFile) {
+		const tarBuffer = fs.readFileSync(packageFile).toString('base64')
+		const problem = await mutate(trpc, 'instances.modulesManager.installModuleTar', { tarBuffer })
+		record('module package installs through Companion', !problem, problem ?? path.basename(packageFile))
+	}
+
 	// 1. import through the real import flow
 	const imp = spawnSync('node', [path.join(__dirname, 'import-config.mjs'), configFile, companion.url], { encoding: 'utf8' })
 	record('import completed', imp.status === 0 && imp.stdout.includes('import completed'), imp.status === 0 ? '' : imp.stderr.slice(-400))
@@ -103,7 +112,7 @@ try {
 	// A media-only config (config/media-only.companionconfig) has no mangohud connection and no GAMING page.
 	const hasMango = !!byLabel.mangohud
 	record(hasMango ? 'connections media, mangohud and discord exist' : 'connections media and discord exist, no mangohud', (hasMango ? ['media', 'mangohud', 'discord'] : ['media', 'discord']).every((l) => byLabel[l]), conns.map((c) => c.label).join(','))
-	record('module connections point at the dev modules', byLabel.media?.moduleId === 'media' && (!hasMango || byLabel.mangohud?.moduleId === 'mangohud'))
+	record(packageFile ? 'the media connection points at the installed package version' : 'module connections point at the dev modules', byLabel.media?.moduleId === 'media' && (!hasMango || byLabel.mangohud?.moduleId === 'mangohud'))
 	await mutate(trpc, 'instances.connections.setConfig', {
 		connectionId: byLabel.media.id,
 		label: 'media',
