@@ -66,6 +66,20 @@ Without the modules: `nix build github:Waayway/companion-modules` (or `.#media`,
 Companion runs each module with only read access to its own real directory, so the folder must hold real
 files, not symlinks into other store paths. The flake copies them for that reason.
 
+## Install without Nix (macOS, or anywhere)
+
+Every release has two files: `media-<version>.tgz` (the module) and `media-only.companionconfig` (pages that use it).
+
+1. Companion, Modules, **Import module package**, pick the `.tgz`.
+2. Import / Export, import `media-only.companionconfig`. Its `media` connection points at the installed version.
+3. On macOS the first command makes macOS ask whether Companion may control Music or Spotify: allow it
+   (System Settings, Privacy & Security, Automation). The module asks Companion for the `child-process` permission
+   for this; it only runs `osascript` with fixed scripts.
+
+Build the package yourself: `cd modules/media && yarn install && yarn build && yarn package`. After changing the
+version in `modules/media/package.json`, regenerate the config with
+`node tools/companion-config/media-only.mjs config/wdesktop.companionconfig config/media-only.companionconfig --module-version <version>`.
+
 ## Develop
 
 ```
