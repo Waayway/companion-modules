@@ -72,3 +72,10 @@ test('prunes library images that no remaining page uses', () => {
 	assert.deepEqual(config.imageLibrary.map((i) => i.info.name), ['play'])
 	assert.equal(report.removedImages, 1)
 })
+
+test('points the media connection at an installed module version when asked, and at the dev folder otherwise', () => {
+	const input = fixture()
+	input.instances.M.moduleVersionId = 'dev'
+	assert.equal(mediaOnly(input).config.instances.M.moduleVersionId, 'dev')
+	assert.equal(mediaOnly(input, { moduleVersion: '0.2.0' }).config.instances.M.moduleVersionId, '0.2.0')
+})

@@ -1,7 +1,10 @@
 // Makes a portable, media-only Companion config out of the converted one: no MangoHud, no gamescope, no
 // Linux-only pages, no hardware binding, so it imports on any machine (Linux, macOS) that has the `media` module.
 //
-//   node tools/companion-config/media-only.mjs <in.companionconfig> <out.companionconfig>
+//   node tools/companion-config/media-only.mjs <in.companionconfig> <out.companionconfig> [--module-version 0.2.0]
+//
+// With --module-version the media connection points at that INSTALLED module version (a module package imported in
+// Companion, Modules > Import module package). Without it the connection points at the developer modules folder.
 //
 // What goes: the `mangohud` connection (and any `buttonbox` connection), every page that uses one of the dropped
 // connections (actions, feedbacks, or `$(<label>:...)` text), and the surface bindings (a Stream Deck serial
@@ -22,7 +25,7 @@ function mentions(value, ids, labels) {
 	return ids.some((id) => json.includes(id)) || labels.some((label) => json.includes(`$(${label}:`))
 }
 
-export function mediaOnly(old) {
+export function mediaOnly(old, { moduleVersion } = {}) {
 	const config = structuredClone(old)
 	const report = { removedConnections: [], removedPages: [], keptPages: [], removedSurfaces: [], removedImages: 0 }
 
@@ -38,6 +41,7 @@ export function mediaOnly(old) {
 	if (!media) throw new Error('no media connection found: run convert.mjs first')
 	media.config = { backend: 'auto', player: 'auto', busAddress: '', ...media.config }
 	media.enabled = true
+	if (moduleVersion) media.moduleVersionId = moduleVersion
 
 	for (const [no, page] of Object.entries(config.pages)) {
 		if (mentions(page, ids, labels)) {
@@ -63,16 +67,20 @@ export function mediaOnly(old) {
 }
 
 function main() {
-	const [input, output] = process.argv.slice(2)
+	const args = process.argv.slice(2)
+	const flag = args.indexOf('--module-version')
+	const moduleVersion = flag >= 0 ? args.splice(flag, 2)[1] : undefined
+	const [input, output] = args
 	if (!input || !output) {
-		console.error('usage: media-only.mjs <in.companionconfig> <out.companionconfig>')
+		console.error('usage: media-only.mjs <in.companionconfig> <out.companionconfig> [--module-version X.Y.Z]')
 		process.exit(2)
 	}
 	const old = JSON.parse(gunzipIfNeeded(fs.readFileSync(input)).toString('utf8'))
-	const { config, report } = mediaOnly(old)
+	const { config, report } = mediaOnly(old, { moduleVersion })
 	fs.writeFileSync(output, zlib.gzipSync(JSON.stringify(config)))
 	console.log(`removed connections: ${report.removedConnections.join(', ') || 'none'}`)
 	console.log(`removed pages:       ${report.removedPages.join(', ') || 'none'}`)
+	console.log(`media connection:   ${moduleVersion ? `installed module version ${moduleVersion}` : 'developer modules folder'}`)
 	console.log(`kept pages:          ${report.keptPages.join(', ')}`)
 	console.log(`removed images:     ${report.removedImages}`)
 	console.log(`removed surfaces:    ${report.removedSurfaces.join(', ') || 'none'}`)
