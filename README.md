@@ -2,7 +2,7 @@
 
 Native [Bitfocus Companion](https://bitfocus.io/companion) modules for media control and game overlays:
 
-- `media`: control media players. MPRIS on Linux today; macOS (Music, Spotify) is coming in the next slice.
+- `media`: control media players. MPRIS on Linux; Music and Spotify on macOS via `osascript`.
 - `mangohud`: MangoHud preset/HUD control plus gamescope, gamemode and sensor status. Linux only.
 
 They replace a Generic HTTP module + local helper script. No HTTP server, no child processes.
@@ -49,9 +49,12 @@ macOS via nix-darwin + home-manager, same module, addressed per user:
 home-manager.users.<your-username>.programs.companion-modules.enable = true;
 ```
 
-On macOS the package only holds `media` (`mangohud` is Linux only), and the macOS media backend is
-not implemented yet (the connection reports an error status until the next slice lands); the Linux
-MPRIS backend is unaffected.
+On macOS the package only holds `media` (`mangohud` is Linux only). Its macOS backend controls
+Music and Spotify by spawning `osascript`, so the module's manifest requests the `child-process`
+runtime permission there; the first time it talks to either app, macOS shows its standard
+Automation permission prompt. That backend is unit tested against a fake `osascript` but has not
+been run against the real apps on a real Mac in this repo — see `modules/media/companion/HELP.md`
+and `tools/macos-check/`. The Linux MPRIS backend is unaffected either way.
 
 Then, for the desktop Companion app: launcher, Settings (cog), Developer modules path = that folder
 (`/opt/companion-module-dev` on NixOS, `~/.local/share/companion-modules` for home-manager/nix-darwin),

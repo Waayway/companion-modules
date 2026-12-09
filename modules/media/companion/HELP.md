@@ -1,11 +1,20 @@
 ## Media
 
 Controls media players: any MPRIS player (Spotify, mpv, browsers, ...) over the D-Bus session
-bus on Linux. macOS (Music, Spotify) is a separate backend that is not implemented yet; on
-macOS the connection reports an error status until that lands. No helper program or HTTP
-bridge is needed. On Linux the module connects event-driven: it lists the players already on
-the bus, then watches for players appearing/vanishing and for their property changes. No
-player running is not an error.
+bus on Linux, or Apple **Music** and **Spotify** on macOS via `osascript`/AppleScript. On Linux
+the module connects event-driven: it lists the players already on the bus, then watches for
+players appearing/vanishing and for their property changes. On macOS there is no event bus to
+watch, so the module polls Music/Spotify on a timer instead (see **Poll interval** below). No
+player running is not an error on either platform.
+
+Because of the macOS backend, this module's manifest requests the `child-process` runtime
+permission. It is only used by that backend (the MPRIS backend never spawns anything): on every
+poll and on every action it spawns exactly one `osascript` process, running one of this module's
+own fixed AppleScript/JavaScript-for-Automation scripts — never a shell, and never anything built
+from user-provided text. The first time it actually asks Music or Spotify for their state or
+sends them a command, macOS shows its standard Automation permission prompt ("'Companion' wants
+to control 'Music'/'Spotify'"); allow it, or Companion's connection status shows an error telling
+you where to fix it (System Settings > Privacy & Security > Automation).
 
 ### Configuration
 
@@ -19,6 +28,10 @@ player running is not an error.
 - **D-Bus address**, Linux only: leave empty to use `unix:path=$XDG_RUNTIME_DIR/bus` (the session
   bus). Companion does not forward `DBUS_SESSION_BUS_ADDRESS` to modules, so only set this if
   your session bus lives somewhere else.
+- **osascript path**, macOS only, advanced: leave empty to use `/usr/bin/osascript`. Only useful
+  for pointing the module at a fake `osascript` in a test setup.
+- **Poll interval**, macOS only: how often (ms) the module asks Music/Spotify for their state.
+  Default 1500, minimum 500. Lower values react faster but spawn more `osascript` processes.
 
 ### Actions
 
@@ -72,3 +85,14 @@ simple-style fallback for hosts that only render simple presets, such as Bitfocu
   position changes). It is not updated while paused or stopped.
 - Titles are not truncated by the module; use a Companion expression on the button if you need
   that.
+- macOS only controls Music and Spotify, by talking to those two named apps directly; there is no
+  browser support and no system-wide "Now Playing" integration (macOS has no public API for
+  that). The module never launches either app: it first checks which of them are already
+  running, and only talks to the ones that are.
+- Spotify's AppleScript dictionary has no `stop` command, so the Stop action sends `pause`
+  instead; it also has no "repeat one track" mode, so a Loop action/cycle asking for `Track`
+  on Spotify is treated as `Playlist` (logged at debug level).
+- The macOS backend is verified here only against a fake `osascript` (unit tests and a headless
+  Companion smoke run); this repository has no macOS machine to run the real AppleScript against
+  Music or Spotify. See `tools/macos-check/` for the script the module's owner runs on an actual
+  Mac to confirm it against the real apps.
