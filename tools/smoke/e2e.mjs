@@ -117,7 +117,7 @@ async function addAction(controlId, connectionId, entityDefinition) {
 try {
 	// === create both connections, without the inspector (permissions on) ===
 	const mediaConnectionId = await mutate(trpc, 'instances.connections.add', {
-		module: { type: 'linux-media' },
+		module: { type: 'media' },
 		label: 'media',
 		versionId: 'dev',
 	})
@@ -188,7 +188,7 @@ try {
 	const accessDeniedLines = companion.logLines.filter((l) => l.includes('ERR_ACCESS_DENIED'))
 	record('no ERR_ACCESS_DENIED in the module logs', accessDeniedLines.length === 0, accessDeniedLines.join(' | '))
 
-	// === linux-media variables match the fake player ===
+	// === media variables match the fake player ===
 	const title = await rest.getText('/api/variable/media/title/value')
 	const artist = await rest.getText('/api/variable/media/artist/value')
 	record('title variable matches fake player', title.text === 'Smoke Song', title.text)

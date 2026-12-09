@@ -67,7 +67,7 @@ function oldConfig() {
 test('replaces the bridge by the two module connections and keeps other connections', () => {
 	const { config } = convert(oldConfig())
 	const labels = Object.values(config.instances).map((i) => `${i.moduleId}:${i.label}`)
-	assert.deepEqual(labels.sort(), ['discord-api:discord', 'linux-media:media', 'mangohud:mangohud'])
+	assert.deepEqual(labels.sort(), ['discord-api:discord', 'mangohud:mangohud', 'media:media'])
 	assert.equal(config.instances.HTTP, undefined)
 })
 

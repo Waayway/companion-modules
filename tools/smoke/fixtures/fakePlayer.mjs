@@ -1,5 +1,5 @@
 // Adapted from docs/notes/spikes/fake-player.mjs, with the properties/methods and call counters
-// the linux-media module relies on (same shape as modules/linux-media/src/mpris/fixtures/fakePlayer.ts,
+// the media module relies on (same shape as modules/media/src/backends/mpris/fixtures/fakePlayer.ts,
 // reimplemented here in plain JS so this standalone tool doesn't depend on any module's node_modules).
 import dbus from '@particle/dbus-next'
 

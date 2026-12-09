@@ -1,7 +1,7 @@
 # companion-config
 
 `convert.mjs` turns a Companion export that drives the old "Generic HTTP + mangocompanion.py" setup into
-one that uses the `linux-media` and `mangohud` modules.
+one that uses the `media` and `mangohud` modules.
 
 ```
 node tools/companion-config/convert.mjs old.companionconfig new.companionconfig
@@ -10,7 +10,7 @@ node --test tools/companion-config/
 
 What it changes (the run prints a report of every change):
 
-- The generic-http `bridge` connection is replaced by two connections, labelled `media` (linux-media) and
+- The generic-http `bridge` connection is replaced by two connections, labelled `media` (media) and
   `mangohud` (mangohud).
 - HTTP actions become module actions: `/music/play-pause|next|previous|shuffle|loop|vol-up|vol-down` to the
   media actions, `/preset/<n>` and `/preset/cycle` to MangoHud `set_preset` / `cycle_preset`.

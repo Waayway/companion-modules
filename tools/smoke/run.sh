@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts a real headless Companion with the linux-media and mangohud dev modules loaded, runs the
+# Starts a real headless Companion with the media and mangohud dev modules loaded, runs the
 # e2e checks in tools/smoke/e2e.mjs, tears everything down, and exits non-zero on failure.
 #
 # Requires: a Nix install (for the devShell: node 26, yarn 4, dbus-run-session), and a clone of

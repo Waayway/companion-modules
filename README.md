@@ -1,9 +1,9 @@
 # companion-modules
 
-Native [Bitfocus Companion](https://bitfocus.io/companion) modules for a Linux desktop:
+Native [Bitfocus Companion](https://bitfocus.io/companion) modules for media control and game overlays:
 
-- `linux-media`: control any MPRIS media player over D-Bus.
-- `mangohud`: MangoHud preset/HUD control plus gamescope, gamemode and sensor status.
+- `media`: control media players. MPRIS on Linux today; macOS (Music, Spotify) is coming in the next slice.
+- `mangohud`: MangoHud preset/HUD control plus gamescope, gamemode and sensor status. Linux only.
 
 They replace a Generic HTTP module + local helper script. No HTTP server, no child processes.
 
@@ -17,7 +17,7 @@ small Rust program that creates a uinput virtual joystick ("Companion Button Box
 
 ## Install with Nix
 
-The flake builds both modules into one folder, `share/companion-modules/`, with a `linux-media/` and a
+The flake builds both modules into one folder, `share/companion-modules/`, with a `media/` and a
 `mangohud/` folder in it. That folder is what Companion loads as a "developer modules path". This repo is
 private, so use the SSH form of the input:
 
@@ -29,24 +29,35 @@ inputs.companion-modules = {
 };
 ```
 
-NixOS (links the modules to `/opt/companion-module-dev`, which headless Companion reads):
+NixOS, Linux only (links the modules to `/opt/companion-module-dev`, which headless Companion reads):
 
 ```nix
 imports = [ inputs.companion-modules.nixosModules.default ];
 programs.companion-modules.enable = true;
 ```
 
-home-manager (links them to `~/.local/share/companion-modules`):
+home-manager, Linux or macOS (links them to `~/.local/share/companion-modules`):
 
 ```nix
 imports = [ inputs.companion-modules.homeManagerModules.default ];
 programs.companion-modules.enable = true;
 ```
 
-Then, for the desktop Companion app: launcher, Settings (cog), Developer modules path = that folder,
-enable developer modules and restart. Add a connection of type `linux-media` and `mangohud`.
+macOS via nix-darwin + home-manager, same module, addressed per user:
 
-Without the modules: `nix build github:Waayway/companion-modules` (or `.#linux-media`,
+```nix
+home-manager.users.<your-username>.programs.companion-modules.enable = true;
+```
+
+On macOS the package only holds `media` (`mangohud` is Linux only), and the macOS media backend is
+not implemented yet (the connection reports an error status until the next slice lands); the Linux
+MPRIS backend is unaffected.
+
+Then, for the desktop Companion app: launcher, Settings (cog), Developer modules path = that folder
+(`/opt/companion-module-dev` on NixOS, `~/.local/share/companion-modules` for home-manager/nix-darwin),
+enable developer modules and restart. Add a connection of type `media` and, on Linux, `mangohud`.
+
+Without the modules: `nix build github:Waayway/companion-modules` (or `.#media`,
 `.#mangohud`) and point Companion at `result/share/companion-modules`.
 
 Companion runs each module with only read access to its own real directory, so the folder must hold real
@@ -56,7 +67,7 @@ files, not symlinks into other store paths. The flake copies them for that reaso
 
 ```
 nix develop          # or direnv allow: node 26, yarn 4, dbus-run-session, Xvfb
-cd modules/linux-media && yarn install && yarn test
+cd modules/media && yarn install && yarn test
 ```
 
 Each module is its own yarn project (no hoisting, see `docs/plans/`). After changing a module's

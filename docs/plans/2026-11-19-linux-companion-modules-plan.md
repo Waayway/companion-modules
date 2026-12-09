@@ -2,6 +2,12 @@
 
 Status: draft for review. Nothing is built. Date: 2026-11-19.
 
+Revision (2026-12-09): `linux-media` became the generic `media` module. It now picks a backend
+(MPRIS on Linux, a macOS backend landing in a later slice) behind a platform-neutral interface
+instead of talking to D-Bus directly; `mangohud` is unaffected and stays Linux only. The sections
+below describe the module as originally planned and built for Linux; see `docs/decisions.md` for
+the rename itself.
+
 ## 1. Summary
 
 Replace the "Generic HTTP module + `mangocompanion.py` daemon" setup with two native Bitfocus
