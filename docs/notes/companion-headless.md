@@ -9,7 +9,7 @@ nix build /var/lib/hermes/workspace/worktrees/companion-modules-smoke#default --
 # -> /nix/store/<hash>-companion-modules
 ```
 
-That path's `share/companion-modules/{linux-media,mangohud}` is real files (not symlinks, see
+That path's `share/companion-modules/{media,mangohud}` is real files (not symlinks, see
 flake.nix) and is what Companion's "developer modules path" (`--extra-module-path`) must point at.
 
 ## Companion checkout

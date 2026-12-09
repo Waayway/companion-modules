@@ -20,7 +20,7 @@ const gamingButton = (text) => ({
 })
 const fixture = () => ({
 	version: 12,
-	instances: { m: { moduleInstanceType: 'connection', moduleId: 'linux-media', label: 'media', sortOrder: 0, config: {} } },
+	instances: { m: { moduleInstanceType: 'connection', moduleId: 'media', label: 'media', sortOrder: 0, config: {} } },
 	pages: {
 		1: { id: 'p1', name: 'MUSIC', gridSize: { maxColumn: 7 }, controls: { 0: { 0: { type: 'pageup' } } }, pageVariables: [] },
 		3: {

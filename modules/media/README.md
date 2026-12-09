@@ -1,6 +1,6 @@
-# companion-module-linux-media
+# companion-module-media
 
-Control any MPRIS media player on Linux over D-Bus.
+Control media players: MPRIS on Linux, Music and Spotify on macOS (macOS backend is a later slice).
 
 **Status**: MPRIS core, actions, feedbacks, layered presets (Phase 5 part 1) and live reconnect
 are done. Real-device sign-off (Spotify/mpv) and the migration guide remain.

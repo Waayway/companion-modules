@@ -39,7 +39,7 @@ void test(
 	'connectWithRetry detects a daemon dying without an error event, and reconnects once it is back',
 	{ skip: !dbusDaemonAvailable && skipReason },
 	async () => {
-		const tmpDir = mkdtempSync(path.join(tmpdir(), 'linux-media-reconnect-'))
+		const tmpDir = mkdtempSync(path.join(tmpdir(), 'media-reconnect-'))
 		const socketPath = path.join(tmpDir, 'bus-socket')
 		const address = `unix:path=${socketPath}`
 

@@ -1,10 +1,10 @@
 {
 	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
 	"type": "connection",
-	"id": "linux-media",
-	"name": "linux-media",
+	"id": "media",
+	"name": "media",
 	"shortname": "media",
-	"description": "Control any MPRIS media player on Linux over D-Bus",
+	"description": "Control media players: MPRIS on Linux, Music and Spotify on macOS",
 	"version": "0.0.0",
 	"license": "MIT",
 	"repository": "git+https://github.com/Waayway/companion-modules.git",
@@ -21,10 +21,13 @@
 		"apiVersion": "0.0.0",
 		"entrypoint": "../dist/main.js"
 	},
-	"legacyIds": [],
-	"manufacturer": "Linux",
+	"legacyIds": [
+		"linux-media"
+	],
+	"manufacturer": "Generic",
 	"products": [
-		"MPRIS media players"
+		"MPRIS media players",
+		"macOS Music and Spotify"
 	],
 	"keywords": [
 		"mpris",
@@ -32,6 +35,6 @@
 		"spotify",
 		"mpv",
 		"dbus",
-		"linux"
+		"music"
 	]
 }

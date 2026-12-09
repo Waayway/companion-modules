@@ -101,7 +101,7 @@ try {
 	const conns = await rest.getJson('/api/connections')
 	const byLabel = Object.fromEntries(conns.map((c) => [c.label, c]))
 	record('connections media, mangohud and discord exist', ['media', 'mangohud', 'discord'].every((l) => byLabel[l]), conns.map((c) => c.label).join(','))
-	record('module connections point at the dev modules', byLabel.media?.moduleId === 'linux-media' && byLabel.mangohud?.moduleId === 'mangohud')
+	record('module connections point at the dev modules', byLabel.media?.moduleId === 'media' && byLabel.mangohud?.moduleId === 'mangohud')
 	await mutate(trpc, 'instances.connections.setConfig', {
 		connectionId: byLabel.media.id,
 		label: 'media',

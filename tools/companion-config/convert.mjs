@@ -1,10 +1,10 @@
 // Converts a Companion config that drives the old "Generic HTTP + mangocompanion.py" setup to the native
-// linux-media and mangohud modules. Pure data transform, no dependencies.
+// media and mangohud modules. Pure data transform, no dependencies.
 //
 //   node tools/companion-config/convert.mjs <old.companionconfig> <new.companionconfig>
 //
 // What it does (every change is listed in the printed report):
-//  - replaces the generic-http "bridge" connection by two connections, `media` (linux-media) and
+//  - replaces the generic-http "bridge" connection by two connections, `media` (media) and
 //    `mangohud` (mangohud);
 //  - rewrites the HTTP "get" actions to the module actions, `$(custom:...)` variables to
 //    `$(media:...)` / `$(mangohud:...)`, and the variable_value feedbacks that read them;
@@ -124,7 +124,7 @@ export function convert(old) {
 	const ids = { media: stableId('media'), mangohud: stableId('mangohud') }
 
 	delete instances[bridgeId]
-	instances[ids.media] = connection('linux-media', 'media', 0, { player: 'auto', busAddress: '' })
+	instances[ids.media] = connection('media', 'media', 0, { player: 'auto', busAddress: '' })
 	instances[ids.mangohud] = connection('mangohud', 'mangohud', 1, {
 		configDir: '',
 		controlSocket: 'mangohud',

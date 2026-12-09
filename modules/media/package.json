@@ -1,5 +1,5 @@
 {
-	"name": "companion-module-linux-media",
+	"name": "companion-module-media",
 	"version": "0.1.0",
 	"main": "dist/main.js",
 	"type": "module",
@@ -17,7 +17,7 @@
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/Waayway/companion-modules.git",
-		"directory": "modules/linux-media"
+		"directory": "modules/media"
 	},
 	"engines": {
 		"node": "^26",

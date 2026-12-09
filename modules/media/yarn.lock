@@ -704,9 +704,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"companion-module-linux-media@workspace:.":
+"companion-module-media@workspace:.":
   version: 0.0.0-use.local
-  resolution: "companion-module-linux-media@workspace:."
+  resolution: "companion-module-media@workspace:."
   dependencies:
     "@companion-module/base": "npm:~2.1.3"
     "@companion-module/tools": "npm:^3.1.1"

@@ -10,7 +10,7 @@ let
 in
 {
   options.programs.companion-modules = {
-    enable = lib.mkEnableOption "the linux-media and mangohud Bitfocus Companion modules";
+    enable = lib.mkEnableOption "the media and mangohud Bitfocus Companion modules";
 
     package = lib.mkOption {
       type = lib.types.package;
