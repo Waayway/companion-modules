@@ -1,6 +1,5 @@
+import type { MediaSnapshot } from './backend/types.js'
 import type ModuleInstance from './main.js'
-import type { TrackerSnapshot } from './mpris/tracker.js'
-import { getMprisNameSuffix } from './mpris/selector.js'
 
 export type VariablesSchema = {
 	status: string
@@ -16,19 +15,16 @@ export type VariablesSchema = {
 	players: number
 }
 
-const MICROSECONDS_PER_SECOND = 1_000_000
-
-function toSeconds(microseconds: number | null): number {
-	return microseconds === null ? 0 : Math.max(0, Math.floor(microseconds / MICROSECONDS_PER_SECOND))
+function toVolumeDisplay(volumePercent: number | null): number | string {
+	return volumePercent === null ? '-' : volumePercent
 }
 
-function toVolumePercent(volume: number | null): number | string {
-	if (volume === null) return '-'
-	return Math.max(0, Math.min(100, Math.round(volume * 100)))
+function toSecondsDisplay(seconds: number | null): number {
+	return seconds === null ? 0 : seconds
 }
 
-/** Pure mapping from tracker state to variable values, so the "nothing playing" defaults can be unit tested. */
-export function buildVariableValues(snapshot: TrackerSnapshot): VariablesSchema {
+/** Pure mapping from a backend snapshot to variable values, so the "nothing playing" defaults can be unit tested. */
+export function buildVariableValues(snapshot: MediaSnapshot): VariablesSchema {
 	const selected = snapshot.selected
 	if (!selected) {
 		return {
@@ -48,15 +44,15 @@ export function buildVariableValues(snapshot: TrackerSnapshot): VariablesSchema 
 
 	return {
 		status: selected.playbackStatus,
-		player: getMprisNameSuffix(selected.busName),
-		artist: selected.metadata.artist ?? '-',
-		title: selected.metadata.title ?? 'Nothing playing',
-		album: selected.metadata.album ?? '-',
-		volume: toVolumePercent(selected.volume),
+		player: selected.name,
+		artist: selected.artist ?? '-',
+		title: selected.title ?? 'Nothing playing',
+		album: selected.album ?? '-',
+		volume: toVolumeDisplay(selected.volumePercent),
 		shuffle: selected.shuffle ? 'on' : 'off',
-		loop: selected.loopStatus ?? 'None',
-		position: toSeconds(selected.positionMicroseconds),
-		length: toSeconds(selected.metadata.lengthMicroseconds),
+		loop: selected.loop ?? 'None',
+		position: toSecondsDisplay(selected.positionSeconds),
+		length: toSecondsDisplay(selected.lengthSeconds),
 		players: snapshot.players.length,
 	}
 }
@@ -77,6 +73,6 @@ export function UpdateVariableDefinitions(self: ModuleInstance): void {
 	})
 }
 
-export function UpdateVariableValues(self: ModuleInstance, snapshot: TrackerSnapshot): void {
+export function UpdateVariableValues(self: ModuleInstance, snapshot: MediaSnapshot): void {
 	self.setVariableValues(buildVariableValues(snapshot))
 }

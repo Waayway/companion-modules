@@ -1,15 +1,14 @@
-import { InstanceBase, InstanceStatus, type SomeCompanionConfigField } from '@companion-module/base'
-import type { MessageBus } from '@particle/dbus-next'
+import { InstanceBase, InstanceStatus, type LogLevel, type SomeCompanionConfigField } from '@companion-module/base'
+import type { BackendHost, BackendStatus, MediaBackend, MediaCommand, MediaSnapshot } from './backend/types.js'
+import { MacOsBackend } from './backends/macos/index.js'
+import { MprisBackend } from './backends/mpris/index.js'
+import { selectBackendKind } from './backends/select.js'
 import { GetConfigFields, type ModuleConfig } from './config.js'
-import { UpdateVariableDefinitions, UpdateVariableValues, type VariablesSchema } from './variables.js'
-import { UpgradeScripts } from './upgrades.js'
 import { UpdateActions, type ActionsSchema } from './actions/index.js'
 import { UpdateFeedbacks, type FeedbacksSchema } from './feedbacks/index.js'
 import { UpdatePresets } from './presets/index.js'
-import { connectWithRetry, resolveBusAddress, type BusConnection } from './mpris/bus.js'
-import { MprisTracker, type TrackerSnapshot } from './mpris/tracker.js'
-import type { PlayerConnection } from './mpris/player.js'
-import { errorMessage } from './errorMessage.js'
+import { UpdateVariableDefinitions, UpdateVariableValues, type VariablesSchema } from './variables.js'
+import { UpgradeScripts } from './upgrades.js'
 
 export type ModuleSchema = {
 	config: ModuleConfig
@@ -21,14 +20,13 @@ export type ModuleSchema = {
 
 export { UpgradeScripts }
 
-const EMPTY_SNAPSHOT: TrackerSnapshot = { players: [], selected: null }
+const EMPTY_SNAPSHOT: MediaSnapshot = { players: [], selected: null }
 
 export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	config!: ModuleConfig // Setup in init()
 
-	private busConnection: BusConnection | null = null
-	private tracker: MprisTracker | null = null
-	private snapshot: TrackerSnapshot = EMPTY_SNAPSHOT
+	private backend: MediaBackend | null = null
+	private snapshot: MediaSnapshot = EMPTY_SNAPSHOT
 	/** Set by the "select player" action; takes priority over the `player` config field until cleared. */
 	private playerOverride: string | null = null
 
@@ -81,74 +79,63 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 		UpdateVariableDefinitions(this)
 	}
 
-	updateVariableValues(snapshot: TrackerSnapshot): void {
+	updateVariableValues(snapshot: MediaSnapshot): void {
 		UpdateVariableValues(this, snapshot)
 	}
 
-	/** The latest tracker snapshot, for feedbacks to read. */
-	getSnapshot(): TrackerSnapshot {
+	/** The latest backend snapshot, for feedbacks to read. */
+	getSnapshot(): MediaSnapshot {
 		return this.snapshot
 	}
 
-	/** The D-Bus connection for the currently selected player, for actions to call methods on. */
-	getSelectedPlayerConnection(): PlayerConnection | null {
-		return this.tracker?.getSelectedConnection() ?? null
+	/** Runs `command` on the active backend. No backend available: debug log, never throws. */
+	async runCommand(command: MediaCommand): Promise<void> {
+		if (!this.backend) {
+			this.log('debug', `${command.type}: no media backend available, ignoring`)
+			return
+		}
+		await this.backend.run(command)
 	}
 
 	/** Sets or clears (`null`) the runtime player override set by the "select player" action. */
 	setPlayerOverride(player: string | null): void {
 		this.playerOverride = player
-		this.tracker?.refresh()
+		this.backend?.refresh()
 	}
 
-	// Connects (with retry/backoff on failure) without awaiting, per the module runtime contract: init()
-	// must not block on the bus being reachable, status reporting does that job instead.
 	private connect(): void {
-		let address: string
-		try {
-			address = resolveBusAddress(this.config.busAddress, process.env.XDG_RUNTIME_DIR)
-		} catch (err) {
-			this.updateStatus(InstanceStatus.ConnectionFailure, errorMessage(err))
+		const selection = selectBackendKind(this.config.backend ?? 'auto', process.platform)
+		if (selection.kind === 'error') {
+			this.updateStatus(InstanceStatus.ConnectionFailure, selection.message)
 			return
 		}
 
-		this.updateStatus(InstanceStatus.Connecting)
-		this.busConnection = connectWithRetry({
-			address,
-			onConnected: (bus) => this.handleConnected(bus),
-			onFailure: (err) => this.handleConnectionFailure(err),
-		})
+		const host: BackendHost = {
+			getConfiguredPlayer: () => this.playerOverride ?? this.config.player ?? 'auto',
+			onSnapshot: (snapshot) => this.handleSnapshot(snapshot),
+			onStatus: (status) => this.handleBackendStatus(status),
+			log: (level: LogLevel, message: string) => this.log(level, message),
+		}
+
+		this.backend =
+			selection.kind === 'mpris'
+				? new MprisBackend({ busAddress: this.config.busAddress, host })
+				: new MacOsBackend({ host })
+		this.backend.start()
 	}
 
 	private disconnect(): void {
-		this.busConnection?.destroy()
-		this.busConnection = null
-		this.tracker?.destroy()
-		this.tracker = null
+		this.backend?.stop()
+		this.backend = null
 	}
 
-	private handleConnected(bus: MessageBus): void {
-		this.updateStatus(InstanceStatus.Ok)
-
-		const tracker = new MprisTracker(bus, {
-			getConfiguredPlayer: () => this.playerOverride ?? this.config.player ?? 'auto',
-			onUpdate: (snapshot) => this.handleSnapshot(snapshot),
-			log: (message) => this.log('debug', message),
-		})
-		this.tracker = tracker
-		tracker.start().catch((err: unknown) => {
-			this.log('error', `Failed to start MPRIS tracking: ${errorMessage(err)}`)
-		})
+	private handleBackendStatus(status: BackendStatus): void {
+		if (status === 'connecting') this.updateStatus(InstanceStatus.Connecting)
+		else if (status === 'ok') this.updateStatus(InstanceStatus.Ok)
+		else this.updateStatus(InstanceStatus.ConnectionFailure, status.error)
 	}
 
-	private handleConnectionFailure(err: unknown): void {
-		this.tracker?.destroy()
-		this.tracker = null
-		this.handleSnapshot(EMPTY_SNAPSHOT)
-		this.updateStatus(InstanceStatus.ConnectionFailure, errorMessage(err))
-	}
-
-	private handleSnapshot(snapshot: TrackerSnapshot): void {
+	private handleSnapshot(snapshot: MediaSnapshot): void {
 		this.snapshot = snapshot
 		this.updateVariableValues(snapshot)
 		this.checkAllFeedbacks()

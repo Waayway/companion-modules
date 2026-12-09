@@ -1,9 +1,5 @@
-import dbus from '@particle/dbus-next'
 import type { CompanionActionDefinitions } from '@companion-module/base'
-import { MPRIS_PLAYER_INTERFACE } from '../mpris/player.js'
-import { nextLoopStatus } from '../mpris/loop.js'
-import { unwrapVariant } from '../mpris/variant.js'
-import { withSelectedPlayer, type ActionModuleContext } from './helpers.js'
+import type { ActionModuleContext } from './helpers.js'
 
 export type LoopActionsSchema = {
 	loop: { options: { mode: 'cycle' | 'None' | 'Playlist' | 'Track' } }
@@ -28,16 +24,7 @@ export function LoopActions(self: ActionModuleContext): CompanionActionDefinitio
 				},
 			],
 			callback: async (event) => {
-				await withSelectedPlayer(self, 'loop', async (connection) => {
-					let next: string
-					if (event.options.mode === 'cycle') {
-						const current = unwrapVariant(await connection.properties.Get(MPRIS_PLAYER_INTERFACE, 'LoopStatus'))
-						next = nextLoopStatus(typeof current === 'string' ? current : null)
-					} else {
-						next = event.options.mode
-					}
-					await connection.properties.Set(MPRIS_PLAYER_INTERFACE, 'LoopStatus', new dbus.Variant('s', next))
-				})
+				await self.runCommand({ type: 'loop', mode: event.options.mode })
 			},
 		},
 	}

@@ -1,19 +1,32 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createInitialPlayerState, type PlayerState } from '../mpris/player.js'
-import type { TrackerSnapshot } from '../mpris/tracker.js'
+import type { MediaSnapshot, PlayerState } from '../backend/types.js'
 import type { FeedbackModuleContext } from './helpers.js'
 import { PlaybackFeedbacks } from './playback.js'
 import { ShuffleFeedbacks } from './shuffle.js'
 import { LoopFeedbacks } from './loop.js'
 import { PlayerFeedbacks } from './player.js'
 
-function fakeModule(snapshot: TrackerSnapshot): FeedbackModuleContext {
+function fakeModule(snapshot: MediaSnapshot): FeedbackModuleContext {
 	return { getSnapshot: () => snapshot }
 }
 
 function player(overrides: Partial<PlayerState> = {}): PlayerState {
-	return { ...createInitialPlayerState('org.mpris.MediaPlayer2.testplayer', 0), ...overrides }
+	return {
+		id: 'org.mpris.MediaPlayer2.testplayer',
+		name: 'testplayer',
+		playbackStatus: 'Stopped',
+		title: null,
+		artist: null,
+		album: null,
+		volumePercent: null,
+		shuffle: null,
+		loop: null,
+		positionSeconds: null,
+		lengthSeconds: null,
+		lastActiveAt: 0,
+		...overrides,
+	}
 }
 
 function callback(definitions: Record<string, unknown>, id: string, options: Record<string, unknown> = {}): boolean {
@@ -47,7 +60,7 @@ void test('paused is true only while the selected player is paused', () => {
 	assert.equal(callback(feedbacks, 'stopped'), false)
 })
 
-void test("shuffle_on reflects the selected player's Shuffle property", () => {
+void test("shuffle_on reflects the selected player's shuffle state", () => {
 	const shuffling = player({ shuffle: true })
 	const feedbacks = ShuffleFeedbacks(fakeModule({ players: [shuffling], selected: shuffling }))
 	assert.equal(callback(feedbacks, 'shuffle_on'), true)
@@ -60,8 +73,8 @@ void test("shuffle_on reflects the selected player's Shuffle property", () => {
 	assert.equal(callback(feedbacksNone, 'shuffle_on'), false)
 })
 
-void test("loop_mode_is matches the selected player's LoopStatus against the option", () => {
-	const looping = player({ loopStatus: 'Track' })
+void test("loop_mode_is matches the selected player's loop mode against the option", () => {
+	const looping = player({ loop: 'Track' })
 	const feedbacks = LoopFeedbacks(fakeModule({ players: [looping], selected: looping }))
 	assert.equal(callback(feedbacks, 'loop_mode_is', { mode: 'Track' }), true)
 	assert.equal(callback(feedbacks, 'loop_mode_is', { mode: 'Playlist' }), false)
@@ -79,8 +92,8 @@ void test('player_available is true only when a player is selected', () => {
 	assert.equal(callback(PlayerFeedbacks(fakeModule({ players: [], selected: null })), 'player_available'), false)
 })
 
-void test('player_is matches the MPRIS name suffix of the selected player', () => {
-	const spotify = player({ busName: 'org.mpris.MediaPlayer2.spotify' })
+void test('player_is matches the name of the selected player', () => {
+	const spotify = player({ id: 'org.mpris.MediaPlayer2.spotify', name: 'spotify' })
 	const feedbacks = PlayerFeedbacks(fakeModule({ players: [spotify], selected: spotify }))
 	assert.equal(callback(feedbacks, 'player_is', { player: 'spotify' }), true)
 	assert.equal(callback(feedbacks, 'player_is', { player: 'mpv' }), false)

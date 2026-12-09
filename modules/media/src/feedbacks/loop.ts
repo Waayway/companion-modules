@@ -1,5 +1,5 @@
 import type { CompanionFeedbackDefinitions } from '@companion-module/base'
-import { LOOP_STATUS_CYCLE } from '../mpris/loop.js'
+import { LOOP_MODES } from '../backend/types.js'
 import type { FeedbackModuleContext } from './helpers.js'
 
 export type LoopFeedbacksSchema = {
@@ -18,10 +18,10 @@ export function LoopFeedbacks(self: FeedbackModuleContext): CompanionFeedbackDef
 					type: 'dropdown',
 					label: 'Mode',
 					default: 'Playlist',
-					choices: LOOP_STATUS_CYCLE.map((mode) => ({ id: mode, label: mode })),
+					choices: LOOP_MODES.map((mode) => ({ id: mode, label: mode })),
 				},
 			],
-			callback: (feedback) => (self.getSnapshot().selected?.loopStatus ?? 'None') === feedback.options.mode,
+			callback: (feedback) => (self.getSnapshot().selected?.loop ?? 'None') === feedback.options.mode,
 		},
 	}
 }

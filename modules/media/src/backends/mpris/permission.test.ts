@@ -6,13 +6,13 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import dbus from '@particle/dbus-next'
 import type { MessageBus } from '@particle/dbus-next'
-import { startFakePlayer } from './mpris/fixtures/fakePlayer.js'
+import { startFakePlayer } from './fixtures/fakePlayer.js'
 
 const hasDbusSession = typeof process.env.DBUS_SESSION_BUS_ADDRESS === 'string'
 const skipReason = 'dbus-run-session is not available; skipping D-Bus integration test'
 
-const moduleDir = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..')
-const childScript = path.join(moduleDir, 'dist', 'mpris', 'fixtures', 'permissionCheckChild.js')
+const moduleDir = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..')
+const childScript = path.join(moduleDir, 'dist', 'backends', 'mpris', 'fixtures', 'permissionCheckChild.js')
 
 async function connect(address: string): Promise<MessageBus> {
 	const bus = dbus.sessionBus({ busAddress: address })

@@ -1,11 +1,28 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import type { MediaSnapshot, PlayerState } from './backend/types.js'
 import { buildVariableValues } from './variables.js'
-import { createInitialPlayerState, applyPropertyChanges } from './mpris/player.js'
-import type { TrackerSnapshot } from './mpris/tracker.js'
+
+function player(overrides: Partial<PlayerState> = {}): PlayerState {
+	return {
+		id: 'org.mpris.MediaPlayer2.testplayer',
+		name: 'testplayer',
+		playbackStatus: 'Stopped',
+		title: null,
+		artist: null,
+		album: null,
+		volumePercent: null,
+		shuffle: null,
+		loop: null,
+		positionSeconds: null,
+		lengthSeconds: null,
+		lastActiveAt: 0,
+		...overrides,
+	}
+}
 
 void test('buildVariableValues applies the "nothing playing" defaults when nothing is selected', () => {
-	const snapshot: TrackerSnapshot = { players: [], selected: null }
+	const snapshot: MediaSnapshot = { players: [], selected: null }
 	assert.deepEqual(buildVariableValues(snapshot), {
 		status: 'Stopped',
 		player: '-',
@@ -22,30 +39,26 @@ void test('buildVariableValues applies the "nothing playing" defaults when nothi
 })
 
 void test('buildVariableValues reports the players count even when none is selected', () => {
-	const untracked = createInitialPlayerState('org.mpris.MediaPlayer2.mpv', 0)
-	const snapshot: TrackerSnapshot = { players: [untracked], selected: null }
+	const untracked = player({ id: 'org.mpris.MediaPlayer2.mpv', name: 'mpv' })
+	const snapshot: MediaSnapshot = { players: [untracked], selected: null }
 	assert.equal(buildVariableValues(snapshot).players, 1)
 })
 
 void test('buildVariableValues maps a fully populated selected player', () => {
-	const state = applyPropertyChanges(
-		createInitialPlayerState('org.mpris.MediaPlayer2.spotify', 0),
-		{
-			PlaybackStatus: 'Playing',
-			Volume: 0.65,
-			Shuffle: true,
-			LoopStatus: 'Track',
-			Position: 90_000_000,
-			Metadata: {
-				'xesam:title': 'Song Title',
-				'xesam:artist': ['Artist Name'],
-				'xesam:album': 'Album Name',
-				'mpris:length': 210_000_000,
-			},
-		},
-		0,
-	)
-	const snapshot: TrackerSnapshot = { players: [state], selected: state }
+	const state = player({
+		id: 'org.mpris.MediaPlayer2.spotify',
+		name: 'spotify',
+		playbackStatus: 'Playing',
+		title: 'Song Title',
+		artist: 'Artist Name',
+		album: 'Album Name',
+		volumePercent: 65,
+		shuffle: true,
+		loop: 'Track',
+		positionSeconds: 90,
+		lengthSeconds: 210,
+	})
+	const snapshot: MediaSnapshot = { players: [state], selected: state }
 	assert.deepEqual(buildVariableValues(snapshot), {
 		status: 'Playing',
 		player: 'spotify',
@@ -63,17 +76,13 @@ void test('buildVariableValues maps a fully populated selected player', () => {
 
 void test('buildVariableValues does not truncate a long title', () => {
 	const longTitle = 'A'.repeat(300)
-	const state = applyPropertyChanges(
-		createInitialPlayerState('org.mpris.MediaPlayer2.mpv', 0),
-		{ Metadata: { 'xesam:title': longTitle } },
-		0,
-	)
-	const snapshot: TrackerSnapshot = { players: [state], selected: state }
+	const state = player({ id: 'org.mpris.MediaPlayer2.mpv', name: 'mpv', title: longTitle })
+	const snapshot: MediaSnapshot = { players: [state], selected: state }
 	assert.equal(buildVariableValues(snapshot).title, longTitle)
 })
 
 void test('buildVariableValues falls back to "-" for a selected player with unknown volume', () => {
-	const state = createInitialPlayerState('org.mpris.MediaPlayer2.mpv', 0)
-	const snapshot: TrackerSnapshot = { players: [state], selected: state }
+	const state = player({ id: 'org.mpris.MediaPlayer2.mpv', name: 'mpv' })
+	const snapshot: MediaSnapshot = { players: [state], selected: state }
 	assert.equal(buildVariableValues(snapshot).volume, '-')
 })

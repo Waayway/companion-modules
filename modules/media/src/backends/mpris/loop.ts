@@ -1,5 +1,7 @@
+import { LOOP_MODES } from '../../backend/types.js'
+
 /** The MPRIS `LoopStatus` cycle order: None -> Playlist -> Track -> None. */
-export const LOOP_STATUS_CYCLE = ['None', 'Playlist', 'Track'] as const
+export const LOOP_STATUS_CYCLE = LOOP_MODES
 
 export type LoopStatus = (typeof LOOP_STATUS_CYCLE)[number]
 

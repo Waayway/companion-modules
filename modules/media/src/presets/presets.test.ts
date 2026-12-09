@@ -18,7 +18,7 @@ import { NowPlayingPresets, NOW_PLAYING_PRESET_IDS } from './nowPlaying.js'
 import { UpdatePresets } from './index.js'
 
 const FAKE_LABEL = 'media1'
-const noopActionsSelf = { log: () => {}, getSelectedPlayerConnection: () => null, setPlayerOverride: () => {} }
+const noopActionsSelf = { log: () => {}, runCommand: async () => {}, setPlayerOverride: () => {} }
 const noopFeedbacksSelf = { getSnapshot: () => ({ players: [], selected: null }) }
 
 interface StyleOverride {

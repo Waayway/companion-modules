@@ -5,7 +5,6 @@ import dbus from '@particle/dbus-next'
 import type { MessageBus } from '@particle/dbus-next'
 import { startFakePlayer } from './fixtures/fakePlayer.js'
 import { MprisTracker, type TrackerSnapshot } from './tracker.js'
-import { buildVariableValues } from '../variables.js'
 
 const hasDbusSession = typeof process.env.DBUS_SESSION_BUS_ADDRESS === 'string'
 const skipReason = 'dbus-run-session is not available; skipping D-Bus integration test'
@@ -61,7 +60,7 @@ void test(
 			assert.equal(latest.players.length, 1)
 			assert.equal(latest.selected?.busName, alpha.busName)
 			assert.deepEqual(
-				{ status: buildVariableValues(latest).status, title: buildVariableValues(latest).title },
+				{ status: latest.selected?.playbackStatus, title: latest.selected?.metadata.title },
 				{ status: 'Paused', title: 'Alpha Song' },
 			)
 
@@ -78,7 +77,7 @@ void test(
 				() => tracker.getSnapshot().selected?.busName === alpha.busName,
 				'alpha to become selected after becoming the most recently active playing player',
 			)
-			assert.equal(buildVariableValues(tracker.getSnapshot()).status, 'Playing')
+			assert.equal(tracker.getSnapshot().selected?.playbackStatus, 'Playing')
 
 			// A metadata change on the selected player must flow through to variable values.
 			alpha.interface.setTitle('Alpha Song (Live)')
@@ -93,7 +92,7 @@ void test(
 			latest = tracker.getSnapshot()
 			assert.equal(latest.players.length, 1)
 			assert.equal(latest.players[0]?.busName, alpha.busName)
-			assert.equal(buildVariableValues(latest).players, 1)
+			assert.equal(latest.players.length, 1)
 
 			await alpha.disconnect()
 		} finally {
@@ -135,6 +134,47 @@ void test(
 			tracker.destroy()
 			clientBus.disconnect()
 			playerBus.disconnect()
+		}
+	},
+)
+
+void test(
+	'the tracker follows an external player override, and "auto" hands selection back',
+	{ skip: !hasDbusSession && skipReason },
+	async () => {
+		const address = process.env.DBUS_SESSION_BUS_ADDRESS as string
+		const alphaBus = await connect(address)
+		const betaBus = await connect(address)
+		const clientBus = await connect(address)
+
+		let override: string | null = null
+		const tracker = new MprisTracker(clientBus, {
+			getConfiguredPlayer: () => override ?? 'auto',
+			onUpdate: () => {},
+		})
+
+		try {
+			const alpha = await startFakePlayer(alphaBus, 'alphaselect', { playbackStatus: 'Playing' })
+			const beta = await startFakePlayer(betaBus, 'betaselect', { playbackStatus: 'Paused' })
+			await tracker.start()
+			await waitFor(() => tracker.getSnapshot().players.length === 2, 'both fake players to be discovered')
+			assert.equal(tracker.getSnapshot().selected?.busName, alpha.busName, 'auto must prefer the playing one')
+
+			override = 'betaselect'
+			tracker.refresh()
+			assert.equal(tracker.getSnapshot().selected?.busName, beta.busName)
+
+			override = null
+			tracker.refresh()
+			assert.equal(tracker.getSnapshot().selected?.busName, alpha.busName, 'auto must take over again')
+
+			await alpha.disconnect()
+			await beta.disconnect()
+		} finally {
+			tracker.destroy()
+			clientBus.disconnect()
+			alphaBus.disconnect()
+			betaBus.disconnect()
 		}
 	},
 )

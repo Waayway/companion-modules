@@ -1,6 +1,5 @@
 import type { CompanionActionDefinitions } from '@companion-module/base'
-import { secondsToMicroseconds } from '../mpris/seek.js'
-import { withSelectedPlayer, type ActionModuleContext } from './helpers.js'
+import type { ActionModuleContext } from './helpers.js'
 
 export type SeekActionsSchema = {
 	seek: { options: { seconds: number } }
@@ -21,9 +20,7 @@ export function SeekActions(self: ActionModuleContext): CompanionActionDefinitio
 				},
 			],
 			callback: async (event) => {
-				await withSelectedPlayer(self, 'seek', async (connection) => {
-					await connection.player.Seek(secondsToMicroseconds(event.options.seconds))
-				})
+				await self.runCommand({ type: 'seek', seconds: event.options.seconds })
 			},
 		},
 	}

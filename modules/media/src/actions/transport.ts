@@ -1,5 +1,5 @@
 import type { CompanionActionDefinitions } from '@companion-module/base'
-import { withSelectedPlayer, type ActionModuleContext } from './helpers.js'
+import type { ActionModuleContext } from './helpers.js'
 
 export type TransportActionsSchema = {
 	play: { options: Record<string, never> }
@@ -10,61 +10,23 @@ export type TransportActionsSchema = {
 	previous: { options: Record<string, never> }
 }
 
+type TransportCommand = 'play' | 'pause' | 'playpause' | 'stop' | 'next' | 'previous'
+
 export function TransportActions(self: ActionModuleContext): CompanionActionDefinitions<TransportActionsSchema> {
+	const transport = (type: TransportCommand, name: string) => ({
+		name,
+		options: [],
+		callback: async () => {
+			await self.runCommand({ type })
+		},
+	})
+
 	return {
-		play: {
-			name: 'Play',
-			options: [],
-			callback: async () => {
-				await withSelectedPlayer(self, 'play', async (connection) => {
-					await connection.player.Play()
-				})
-			},
-		},
-		pause: {
-			name: 'Pause',
-			options: [],
-			callback: async () => {
-				await withSelectedPlayer(self, 'pause', async (connection) => {
-					await connection.player.Pause()
-				})
-			},
-		},
-		playpause: {
-			name: 'Play/Pause',
-			options: [],
-			callback: async () => {
-				await withSelectedPlayer(self, 'play/pause', async (connection) => {
-					await connection.player.PlayPause()
-				})
-			},
-		},
-		stop: {
-			name: 'Stop',
-			options: [],
-			callback: async () => {
-				await withSelectedPlayer(self, 'stop', async (connection) => {
-					await connection.player.Stop()
-				})
-			},
-		},
-		next: {
-			name: 'Next',
-			options: [],
-			callback: async () => {
-				await withSelectedPlayer(self, 'next', async (connection) => {
-					await connection.player.Next()
-				})
-			},
-		},
-		previous: {
-			name: 'Previous',
-			options: [],
-			callback: async () => {
-				await withSelectedPlayer(self, 'previous', async (connection) => {
-					await connection.player.Previous()
-				})
-			},
-		},
+		play: transport('play', 'Play'),
+		pause: transport('pause', 'Pause'),
+		playpause: transport('playpause', 'Play/Pause'),
+		stop: transport('stop', 'Stop'),
+		next: transport('next', 'Next'),
+		previous: transport('previous', 'Previous'),
 	}
 }

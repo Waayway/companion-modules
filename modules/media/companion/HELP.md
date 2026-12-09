@@ -1,20 +1,24 @@
-## Linux media (MPRIS)
+## Media
 
-Controls any MPRIS media player (Spotify, mpv, browsers, ...) over the D-Bus session bus.
-No helper program or HTTP bridge is needed. The module connects event-driven: it lists the
-players already on the bus, then watches for players appearing/vanishing and for their
-property changes. No player running is not an error.
+Controls media players: any MPRIS player (Spotify, mpv, browsers, ...) over the D-Bus session
+bus on Linux. macOS (Music, Spotify) is a separate backend that is not implemented yet; on
+macOS the connection reports an error status until that lands. No helper program or HTTP
+bridge is needed. On Linux the module connects event-driven: it lists the players already on
+the bus, then watches for players appearing/vanishing and for their property changes. No
+player running is not an error.
 
 ### Configuration
 
+- **Backend**: `auto` (default) picks MPRIS on Linux and macOS (Music, Spotify) on macOS; force
+  `mpris` or `macos` to override the platform detection.
 - **Player**: `auto` (default) follows the playing player, or the most recently active one if
-  none is playing, or the first one if none has been active; or a specific MPRIS name such as
-  `spotify` or `mpv` to always track that player (it never falls back to `auto`). The "Select
-  player" action can override this at runtime without changing the saved config; set it back to
-  `auto` to clear the override.
-- **D-Bus address**: leave empty to use `unix:path=$XDG_RUNTIME_DIR/bus` (the session bus).
-  Companion does not forward `DBUS_SESSION_BUS_ADDRESS` to modules, so only set this if your
-  session bus lives somewhere else.
+  none is playing, or the first one if none has been active; or a specific player name such as
+  `spotify`, `mpv` or `Music` to always track that player (it never falls back to `auto`). The
+  "Select player" action can override this at runtime without changing the saved config; set it
+  back to `auto` to clear the override.
+- **D-Bus address**, Linux only: leave empty to use `unix:path=$XDG_RUNTIME_DIR/bus` (the session
+  bus). Companion does not forward `DBUS_SESSION_BUS_ADDRESS` to modules, so only set this if
+  your session bus lives somewhere else.
 
 ### Actions
 
@@ -23,7 +27,7 @@ property changes. No player running is not an error.
 - Loop: cycle None -> Playlist -> Track -> None, or set a specific mode
 - Volume up / down (step %, default 5), Volume set (%)
 - Seek relative (seconds; negative seeks backward), via MPRIS `Seek`
-- Select player: `auto`, or an MPRIS name such as `spotify`
+- Select player: `auto`, or a player name such as `spotify` or `Music`
 
 Every action targets the currently selected player. With no player selected, it does nothing
 (logged at debug level). A player that rejects a call (see Known limits) cannot crash the
@@ -35,7 +39,7 @@ module: the error is caught and logged at warn level.
 - Shuffle is on (boolean)
 - Loop mode is \<mode\> (boolean, option: None/Playlist/Track)
 - Player available (boolean: is a player currently selected)
-- Player is \<name\> (boolean, option: matches the MPRIS name suffix, e.g. `spotify`)
+- Player is \<name\> (boolean, option: matches the player name, e.g. `spotify`)
 
 ### Variables
 

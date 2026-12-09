@@ -1,10 +1,17 @@
 import type { CompanionFeedbackDefinitions } from '@companion-module/base'
-import { matchesConfiguredPlayer } from '../mpris/selector.js'
 import type { FeedbackModuleContext } from './helpers.js'
 
 export type PlayerFeedbacksSchema = {
 	player_available: { type: 'boolean'; options: Record<string, never> }
 	player_is: { type: 'boolean'; options: { player: string } }
+}
+
+/** True when `name` matches `query` exactly, or as an instance of it (e.g. `mpv` matches `mpv.instance123`). */
+function matchesPlayerName(name: string, query: string): boolean {
+	const wanted = query.trim().toLowerCase()
+	if (wanted === '') return false
+	const lower = name.toLowerCase()
+	return lower === wanted || lower.startsWith(`${wanted}.`)
 }
 
 export function PlayerFeedbacks(self: FeedbackModuleContext): CompanionFeedbackDefinitions<PlayerFeedbacksSchema> {
@@ -24,13 +31,13 @@ export function PlayerFeedbacks(self: FeedbackModuleContext): CompanionFeedbackD
 				{
 					id: 'player',
 					type: 'textinput',
-					label: 'Player (MPRIS name suffix, e.g. spotify)',
+					label: 'Player (name, e.g. spotify or Music)',
 					default: '',
 				},
 			],
 			callback: (feedback) => {
 				const selected = self.getSnapshot().selected
-				return selected !== null && matchesConfiguredPlayer(selected.busName, feedback.options.player)
+				return selected !== null && matchesPlayerName(selected.name, feedback.options.player)
 			},
 		},
 	}
