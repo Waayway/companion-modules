@@ -19,7 +19,8 @@ if [ ! -d "$COMPANION_SMOKE_REPO/companion" ]; then
 	exit 2
 fi
 
-SCRATCH_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/cm-smoke-e2e-macos.XXXXXX")"
+# Short base path on purpose: Companion puts a unix socket under $TMPDIR (limit about 107 characters).
+SCRATCH_ROOT="$(mktemp -d "${CM_SMOKE_TMP:-/tmp}/cm-smoke-e2e-macos.XXXXXX")"
 cleanup() {
 	rm -rf "$SCRATCH_ROOT"
 }
