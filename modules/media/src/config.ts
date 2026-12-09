@@ -7,6 +7,10 @@ export type ModuleConfig = {
 	player: string
 	/** Empty = unix:path=$XDG_RUNTIME_DIR/bus. Linux (MPRIS) only. */
 	busAddress: string
+	/** Empty = /usr/bin/osascript. macOS only; advanced, exists so tests/the smoke run can fake it. */
+	osascriptPath: string
+	/** Poll interval in milliseconds, minimum 500. macOS only. */
+	pollMs: number
 }
 
 export function GetConfigFields(): SomeCompanionConfigField[] {
@@ -36,6 +40,22 @@ export function GetConfigFields(): SomeCompanionConfigField[] {
 			label: 'D-Bus address, Linux only (empty = session bus)',
 			width: 6,
 			default: '',
+		},
+		{
+			type: 'textinput',
+			id: 'osascriptPath',
+			label: 'osascript path, macOS only, advanced (empty = /usr/bin/osascript)',
+			width: 6,
+			default: '',
+		},
+		{
+			type: 'number',
+			id: 'pollMs',
+			label: 'Poll interval (ms), macOS only',
+			width: 6,
+			default: 1500,
+			min: 500,
+			max: 60_000,
 		},
 	]
 }

@@ -1,6 +1,6 @@
 import { InstanceBase, InstanceStatus, type LogLevel, type SomeCompanionConfigField } from '@companion-module/base'
 import type { BackendHost, BackendStatus, MediaBackend, MediaCommand, MediaSnapshot } from './backend/types.js'
-import { MacOsBackend } from './backends/macos/index.js'
+import { DEFAULT_POLL_MS, MacOsBackend } from './backends/macos/index.js'
 import { MprisBackend } from './backends/mpris/index.js'
 import { selectBackendKind } from './backends/select.js'
 import { GetConfigFields, type ModuleConfig } from './config.js'
@@ -120,7 +120,11 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 		this.backend =
 			selection.kind === 'mpris'
 				? new MprisBackend({ busAddress: this.config.busAddress, host })
-				: new MacOsBackend({ host })
+				: new MacOsBackend({
+						host,
+						osascriptPath: this.config.osascriptPath ?? '',
+						pollMs: this.config.pollMs ?? DEFAULT_POLL_MS,
+					})
 		this.backend.start()
 	}
 
