@@ -2,7 +2,7 @@
 
 Native [Bitfocus Companion](https://bitfocus.io/companion) modules for media control and game overlays:
 
-- `media`: control media players. MPRIS on Linux today; macOS (Music, Spotify) is coming in a later slice.
+- `media`: control media players. MPRIS on Linux today; macOS (Music, Spotify) is coming in the next slice.
 - `mangohud`: MangoHud preset/HUD control plus gamescope, gamemode and sensor status. Linux only.
 
 They replace a Generic HTTP module + local helper script. No HTTP server, no child processes.
@@ -29,22 +29,33 @@ inputs.companion-modules = {
 };
 ```
 
-NixOS (links the modules to `/opt/companion-module-dev`, which headless Companion reads):
+NixOS, Linux only (links the modules to `/opt/companion-module-dev`, which headless Companion reads):
 
 ```nix
 imports = [ inputs.companion-modules.nixosModules.default ];
 programs.companion-modules.enable = true;
 ```
 
-home-manager (links them to `~/.local/share/companion-modules`):
+home-manager, Linux or macOS (links them to `~/.local/share/companion-modules`):
 
 ```nix
 imports = [ inputs.companion-modules.homeManagerModules.default ];
 programs.companion-modules.enable = true;
 ```
 
-Then, for the desktop Companion app: launcher, Settings (cog), Developer modules path = that folder,
-enable developer modules and restart. Add a connection of type `media` and `mangohud`.
+macOS via nix-darwin + home-manager, same module, addressed per user:
+
+```nix
+home-manager.users.<your-username>.programs.companion-modules.enable = true;
+```
+
+On macOS the package only holds `media` (`mangohud` is Linux only), and the macOS media backend is
+not implemented yet (the connection reports an error status until the next slice lands); the Linux
+MPRIS backend is unaffected.
+
+Then, for the desktop Companion app: launcher, Settings (cog), Developer modules path = that folder
+(`/opt/companion-module-dev` on NixOS, `~/.local/share/companion-modules` for home-manager/nix-darwin),
+enable developer modules and restart. Add a connection of type `media` and, on Linux, `mangohud`.
 
 Without the modules: `nix build github:Waayway/companion-modules` (or `.#media`,
 `.#mangohud`) and point Companion at `result/share/companion-modules`.

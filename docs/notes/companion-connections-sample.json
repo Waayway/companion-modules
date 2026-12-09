@@ -1,5 +1,5 @@
 {
-  "d2ak5Bv_zquePPYoQD5AK": {
+  "hCOpc_esf_JbKdpAKjSwN": {
     "moduleInstanceType": "connection",
     "moduleId": "media",
     "moduleVersionId": "dev",
@@ -9,13 +9,13 @@
     "isFirstInit": false,
     "config": {
       "player": "auto",
-      "busAddress": "unix:path=/tmp/dbus-GY3QScZtIG,guid=195db7367751b89c46e1c1e16b191367"
+      "busAddress": "unix:path=/tmp/dbus-erXSRfhfd9,guid=ea15971285c10e0689c8941f6b1916d1"
     },
     "secrets": {},
     "lastUpgradeIndex": -1,
     "enabled": true
   },
-  "zgBk-yt3Obgu17Nqr0r5A": {
+  "6TPOukmbQA1r0R52YyemO": {
     "moduleInstanceType": "connection",
     "moduleId": "mangohud",
     "moduleVersionId": "dev",
@@ -29,7 +29,7 @@
       "cycleOrder": "1,2,0",
       "presetLabels": "0=Off,1=Bar,2=Detail",
       "updatePerAppConfigs": true,
-      "busAddress": "unix:path=/tmp/dbus-GY3QScZtIG,guid=195db7367751b89c46e1c1e16b191367",
+      "busAddress": "unix:path=/tmp/dbus-erXSRfhfd9,guid=ea15971285c10e0689c8941f6b1916d1",
       "sensorPollMs": 2000,
       "gamescopePollMs": 2000
     },

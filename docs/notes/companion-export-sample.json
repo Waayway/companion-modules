@@ -4,7 +4,7 @@
 	"companionBuild": "5.1.3+1-unknown-93ea3fa61c",
 	"pages": {
 		"1": {
-			"id": "KalCTRWozuZnqlrhNiGLx",
+			"id": "p5eiTdBoZzIcLHfLMsiUA",
 			"name": "PAGE",
 			"controls": {
 				"0": {
@@ -176,9 +176,9 @@
 						},
 						"feedbacks": [
 							{
-								"id": "FaFY0G9EJWKn3lioX1hbE",
+								"id": "duvgTOgU6XRWUJ3V8UzPd",
 								"definitionId": "playing",
-								"connectionId": "d2ak5Bv_zquePPYoQD5AK",
+								"connectionId": "hCOpc_esf_JbKdpAKjSwN",
 								"options": {},
 								"upgradeIndex": -1,
 								"type": "feedback",
@@ -188,7 +188,7 @@
 								},
 								"styleOverrides": [
 									{
-										"overrideId": "lbyaqMTxEyB5o2rKUSAo_",
+										"overrideId": "R9wCxU87EBCY_pL76DsZR",
 										"elementId": "text0",
 										"elementProperty": "color",
 										"override": {
@@ -197,7 +197,7 @@
 										}
 									},
 									{
-										"overrideId": "gyo-4aL3pMM6vRm2yah4_",
+										"overrideId": "D9YZX7y2FQ6iAjFQYu1yJ",
 										"elementId": "box0",
 										"elementProperty": "color",
 										"override": {
@@ -213,9 +213,9 @@
 								"action_sets": {
 									"down": [
 										{
-											"id": "K6mR4DwrOdowQA1gIOc0R",
+											"id": "GAp0E-T8NYNsjce3aUj2X",
 											"definitionId": "playpause",
-											"connectionId": "d2ak5Bv_zquePPYoQD5AK",
+											"connectionId": "hCOpc_esf_JbKdpAKjSwN",
 											"options": {},
 											"upgradeIndex": -1,
 											"type": "action"
@@ -402,9 +402,9 @@
 								"action_sets": {
 									"down": [
 										{
-											"id": "HjeL9O0suv16kdN-6jKGt",
+											"id": "fLuXwcOa68rRrbs-9mU3c",
 											"definitionId": "set_preset",
-											"connectionId": "zgBk-yt3Obgu17Nqr0r5A",
+											"connectionId": "6TPOukmbQA1r0R52YyemO",
 											"options": {
 												"preset": {
 													"value": 1,
@@ -596,9 +596,9 @@
 								"action_sets": {
 									"down": [
 										{
-											"id": "A26jrlVg3vWgWuwqJx87Y",
+											"id": "95AakiRH9IKQg0fZXjtDp",
 											"definitionId": "toggle_hud",
-											"connectionId": "zgBk-yt3Obgu17Nqr0r5A",
+											"connectionId": "6TPOukmbQA1r0R52YyemO",
 											"options": {},
 											"upgradeIndex": -1,
 											"type": "action"
@@ -641,7 +641,7 @@
 	"expressionVariables": {},
 	"expressionVariablesCollections": [],
 	"instances": {
-		"d2ak5Bv_zquePPYoQD5AK": {
+		"hCOpc_esf_JbKdpAKjSwN": {
 			"moduleInstanceType": "connection",
 			"moduleId": "media",
 			"moduleVersionId": "dev",
@@ -651,13 +651,13 @@
 			"isFirstInit": false,
 			"config": {
 				"player": "auto",
-				"busAddress": "unix:path=/tmp/dbus-GY3QScZtIG,guid=195db7367751b89c46e1c1e16b191367"
+				"busAddress": "unix:path=/tmp/dbus-erXSRfhfd9,guid=ea15971285c10e0689c8941f6b1916d1"
 			},
 			"secrets": {},
 			"lastUpgradeIndex": -1,
 			"enabled": true
 		},
-		"zgBk-yt3Obgu17Nqr0r5A": {
+		"6TPOukmbQA1r0R52YyemO": {
 			"moduleInstanceType": "connection",
 			"moduleId": "mangohud",
 			"moduleVersionId": "dev",
@@ -671,7 +671,7 @@
 				"cycleOrder": "1,2,0",
 				"presetLabels": "0=Off,1=Bar,2=Detail",
 				"updatePerAppConfigs": true,
-				"busAddress": "unix:path=/tmp/dbus-GY3QScZtIG,guid=195db7367751b89c46e1c1e16b191367",
+				"busAddress": "unix:path=/tmp/dbus-erXSRfhfd9,guid=ea15971285c10e0689c8941f6b1916d1",
 				"sensorPollMs": 2000,
 				"gamescopePollMs": 2000
 			},
@@ -685,7 +685,7 @@
 	"surfaceGroups": {},
 	"surfacesRemote": {},
 	"surfaceInstances": {
-		"FPfRRFiQEng2iHRgD8Wgj": {
+		"7ElcBDLj6pkjSJnEL_3Zv": {
 			"moduleInstanceType": "surface",
 			"moduleId": "elgato-stream-deck",
 			"moduleVersionId": "builtin",
@@ -698,7 +698,7 @@
 			"lastUpgradeIndex": -1,
 			"enabled": true
 		},
-		"3pyFMIhSUfevpzQ65XqIX": {
+		"1lHEUTsuNTE7J0-sdqtOI": {
 			"moduleInstanceType": "surface",
 			"moduleId": "xkeys",
 			"moduleVersionId": "builtin",
